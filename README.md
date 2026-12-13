@@ -1,3 +1,16 @@
+## Screenshots
+
+| KDE Desktop Overview | System & Hardware Info (`fastfetch`) |
+| :---: | :---: |
+| ![KDE Desktop Overview](Screenshots/kde-desktop-overview.jpg) | ![Fastfetch](Screenshots/fastfetch.png) |
+
+| Local AI (`llama.cpp`) | Scientific Computing (Octave & ROOT) |
+| :---: | :---: |
+| ![Local AI Llama](Screenshots/local-AI_llama.png) | ![Octave and ROOT Fitting](Screenshots/octave-root-fitting.png) |
+
+> Additional screenshots and hardware photos are available in the [`Screenshots/`](Screenshots/) directory.
+
+
 # gts6lwifi-fedora-setup
 
 Reproducible, modular setup notes and configs for running **Fedora Linux (aarch64) on Samsung Galaxy Tab S6 Wi-Fi (`gts6lwifi`, SM-T860, SM8150)** with mainline Linux.
@@ -77,17 +90,6 @@ I wrote this repo after actually troubleshooting the device when upstream steps 
 
 Personal identifiers, MACs, serials, tokens, and firmware blobs are intentionally excluded.
 
-## Screenshots
-
-| KDE Desktop Overview | System & Hardware Info (`fastfetch`) |
-| :---: | :---: |
-| ![KDE Desktop Overview](Screenshots/kde-desktop-overview.jpg) | ![Fastfetch](Screenshots/fastfetch.png) |
-
-| Local AI (`llama.cpp`) | Scientific Computing (Octave & ROOT) |
-| :---: | :---: |
-| ![Local AI Llama](Screenshots/local-AI_llama.png) | ![Octave and ROOT Fitting](Screenshots/octave-root-fitting.png) |
-
-> Additional screenshots and hardware photos are available in the [`Screenshots/`](Screenshots/) directory.
 
 
 ## License
