@@ -26,6 +26,9 @@ This repo is **not** the original mainline port. It is a personal Fedora bring-u
     (`samsung,units-per-mm = <100>`), which was found by measuring corners in `libinput` (mm, not %).
 - Modular scripts/config templates for the fixes above.
 
+## Development assistance
+- AI.
+
 ## Policy
 - No proprietary firmware blobs, no EFS/modem/persist dumps, no personal secrets.
 - Upstream patches/code are linked/referenced, not copied and relicensed here.
