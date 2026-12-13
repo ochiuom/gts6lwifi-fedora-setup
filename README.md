@@ -79,4 +79,6 @@ I wrote this repo after actually troubleshooting the device when upstream steps 
 Personal identifiers, MACs, serials, tokens, and firmware blobs are intentionally excluded.
 
 ## License
-Docs/config/scripts: recommend `CC BY-SA 4.0` (docs) + `MIT` (scripts) — choose before publishing. No license granted for proprietary firmware.
+- Scripts, configs, and tooling (`scripts/`, `packages/`, `shell/`, `python/`, `texlive/`, `ai/`, `dictionary/`, `spen/`): **MIT** — see `LICENSE-scripts-MIT.txt`.
+- Documentation (`docs/`, `README.md`, `CHRONOLOGY.md`, `worklogs/`): **CC BY-SA 4.0** — https://creativecommons.org/licenses/by-sa/4.0/
+- No license is granted for proprietary firmware or vendor blobs.
