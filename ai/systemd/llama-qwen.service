@@ -1,0 +1,18 @@
+[Unit]
+Description=llama.cpp server (Qwen2.5-1.5B) for local qwen-agent
+Documentation=file://%h/llama-qwen/README.md
+After=network.target
+
+[Service]
+Type=simple
+# Adjust AI_MODULE to pick a different profile from ~/llama-qwen/models.d/
+Environment=AI_MODULE=qwen2.5-1.5b
+ExecStart=%h/llama-qwen/llama-qwen-server.sh
+Restart=on-failure
+RestartSec=3
+# Bound memory creep on a small device; systemd will restart if exceeded.
+MemoryHigh=2G
+MemoryMax=2500M
+
+[Install]
+WantedBy=default.target

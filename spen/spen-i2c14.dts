@@ -1,0 +1,47 @@
+
+/* S Pen: Wacom W9021 at 0x56 on i2c14 (gpio 68 3.3V supply, gpio 5 IRQ, gpio 11 FWE low). */
+/ {
+	wacom_ldo_en: wacom-ldo-en {
+		compatible = "regulator-fixed";
+		regulator-name = "wacom_3.3v";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&tlmm 68 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-boot-on;
+	};
+};
+
+&tlmm {
+	epen_default_state: epen-default-state {
+		int-pins {
+			pins = "gpio5";
+			function = "gpio";
+			input-enable;
+			bias-disable;
+		};
+		fwe-pins {
+			pins = "gpio11";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-disable;
+			output-low;
+		};
+	};
+};
+
+&i2c14 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	digitizer@56 {
+		compatible = "samsung,gts7fe-w9021";
+		reg = <0x56>;
+		interrupts-extended = <&tlmm 5 IRQ_TYPE_LEVEL_LOW>;
+		avdd-supply = <&wacom_ldo_en>;
+		flash-enable-gpios = <&tlmm 11 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&epen_default_state>;
+		samsung,units-per-mm = <100>;
+	};
+};

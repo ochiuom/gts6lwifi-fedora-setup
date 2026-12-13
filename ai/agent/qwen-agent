@@ -1,0 +1,324 @@
+#!/usr/bin/env python3
+# Minimal local workspace agent for llama.cpp (OpenAI-compatible /v1).
+# Stdlib only. Optional: PyMuPDF (read_doc on .pdf / extract_pdf_figures),
+# python-docx (.docx), python-pptx (.pptx).
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+BASE_URL = os.environ.get("LLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+SAGE_ENV = Path(os.environ.get("SAGE_ENV", str(Path.home() / "miniforge3" / "envs" / "sage")))
+WORKDIR = Path.cwd().resolve()
+WORKLOG = WORKDIR / "worklog.md"
+
+CHAR_BUDGET = 130000
+TURN_BUDGET = 40000
+MAX_CALLS_PER_TURN = 6
+READ_CAP = 16000
+MAX_REPLY_TOKENS = 4096
+
+CYAN, GREEN, YELLOW, DIM, RESET = "\033[36m", "\033[32m", "\033[33m", "\033[2m", "\033[0m"
+
+
+def safe_path(rel: str) -> Path:
+    p = (WORKDIR / rel).resolve()
+    if p != WORKDIR and WORKDIR not in p.parents:
+        raise PermissionError(f"Blocked path outside workspace: {rel}")
+    return p
+
+
+def log_work(action: str, detail: str):
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with WORKLOG.open("a", encoding="utf-8") as f:
+        f.write(f"- **[{ts}] {action}**: {detail}\n")
+
+
+def tool_list_files() -> str:
+    items = []
+    for p in sorted(WORKDIR.rglob("*")):
+        if ".git" in p.parts or "__pycache__" in p.parts or ".worktmp" in p.parts:
+            continue
+        if p.is_file():
+            items.append(f"{p.relative_to(WORKDIR)} ({p.stat().st_size} B)")
+    return "\n".join(items) or "(empty directory)"
+
+
+def tool_read_doc(path: str, max_chars: int = 12000, start_char: int = 0) -> str:
+    p = safe_path(path)
+    ext = p.suffix.lower()
+    if ext == ".pdf":
+        import fitz
+        doc = fitz.open(p)
+        text = "\n".join(f"--- Page {i+1}/{len(doc)} ---\n{page.get_text()}" for i, page in enumerate(doc))
+    elif ext == ".docx":
+        import docx
+        d = docx.Document(p)
+        text = "\n".join(para.text for para in d.paragraphs if para.text.strip())
+    elif ext == ".pptx":
+        import pptx
+        prs = pptx.Presentation(p)
+        slides = []
+        for idx, slide in enumerate(prs.slides, 1):
+            lines = [sh.text.strip() for sh in slide.shapes if sh.has_text_frame and sh.text.strip()]
+            slides.append(f"--- Slide {idx} ---\n" + "\n".join(lines))
+        text = "\n".join(slides)
+    else:
+        text = p.read_text(encoding="utf-8", errors="replace")
+
+    max_chars = max(500, min(int(max_chars), READ_CAP))
+    start_char = max(0, int(start_char))
+    chunk = text[start_char:start_char + max_chars]
+    end = start_char + len(chunk)
+    log_work("READ", f"`{path}` [{start_char}:{end}/{len(text)} chars]")
+    if end < len(text):
+        chunk += (
+            f"\n...[truncated: showing {start_char}..{end} of {len(text)} chars; "
+            f"call read_doc again with start_char={end} for more]"
+        )
+    return chunk
+
+
+def tool_extract_pdf_figures(pdf_path: str, out_dir: str = "figures") -> str:
+    import fitz
+    src = safe_path(pdf_path)
+    dst = safe_path(out_dir)
+    dst.mkdir(parents=True, exist_ok=True)
+    doc = fitz.open(src)
+    saved = []
+    for pno, page in enumerate(doc, 1):
+        for idx, img in enumerate(page.get_images(full=True), 1):
+            xref = img[0]
+            base = doc.extract_image(xref)
+            fname = dst / f"{src.stem}_p{pno}_fig{idx}.{base['ext']}"
+            fname.write_bytes(base["image"])
+            saved.append(str(fname.relative_to(WORKDIR)))
+    log_work("EXTRACT_FIGURES", f"`{pdf_path}` -> {len(saved)} file(s) in `{out_dir}/`")
+    return json.dumps(saved)
+
+
+def tool_write_file(path: str, content: str) -> str:
+    p = safe_path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(content, encoding="utf-8")
+    log_work("WRITE", f"`{path}` ({len(content)} chars)")
+    return f"Wrote {path}"
+
+
+def tool_run_python(script_path: str) -> str:
+    p = safe_path(script_path)
+    (WORKDIR / ".worktmp").mkdir(exist_ok=True)
+    sage_python = SAGE_ENV / "bin" / "python"
+    python_bin = str(sage_python) if sage_python.exists() else "python3"
+    env = {
+        **os.environ,
+        "TMPDIR": str(WORKDIR / ".worktmp"),
+        "CONDA_PREFIX": str(SAGE_ENV),
+        "PATH": f"{SAGE_ENV / 'bin'}:{os.environ.get('PATH', '')}",
+    }
+    res = subprocess.run(
+        [python_bin, str(p)],
+        cwd=str(WORKDIR),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    log_work("RUN_PYTHON", f"`{script_path}` (exit={res.returncode})")
+    return f"EXIT {res.returncode}\nSTDOUT:\n{res.stdout[-3000:]}\nSTDERR:\n{res.stderr[-1500:]}"
+
+
+TOOLS = [
+    {"type": "function", "function": {"name": "list_files",
+        "description": "List all files in the current working directory.",
+        "parameters": {"type": "object", "properties": {}}}},
+    {"type": "function", "function": {"name": "read_doc",
+        "description": ("Read text from a .pdf, .tex, .docx, .pptx, .md or .txt file. Returns at most a few "
+                        "thousand characters per call; use start_char to page. Call at most 2 times per turn, "
+                        "and write notes to worklog.md after reading."),
+        "parameters": {"type": "object", "properties": {
+            "path": {"type": "string"},
+            "max_chars": {"type": "integer", "default": 12000},
+            "start_char": {"type": "integer", "default": 0}},
+            "required": ["path"]}}},
+    {"type": "function", "function": {"name": "extract_pdf_figures",
+        "description": "Extract embedded figures from a PDF into ./figures/ in the current directory.",
+        "parameters": {"type": "object", "properties": {
+            "pdf_path": {"type": "string"},
+            "out_dir": {"type": "string", "default": "figures"}},
+            "required": ["pdf_path"]}}},
+    {"type": "function", "function": {"name": "write_file",
+        "description": "Write a text, LaTeX (.tex), Markdown (.md), or Python (.py) file in the current directory.",
+        "parameters": {"type": "object", "properties": {
+            "path": {"type": "string"}, "content": {"type": "string"}},
+            "required": ["path", "content"]}}},
+    {"type": "function", "function": {"name": "run_python",
+        "description": "Execute a Python script inside the current working directory (e.g. to build a .pptx file).",
+        "parameters": {"type": "object", "properties": {"script_path": {"type": "string"}},
+            "required": ["script_path"]}}},
+]
+
+
+def dispatch(fn: str, args: dict, per_call_cap: int) -> str:
+    if fn == "list_files":
+        return tool_list_files()
+    if fn == "read_doc":
+        mc = min(int(args.get("max_chars", 12000)), per_call_cap, READ_CAP)
+        return tool_read_doc(args["path"], mc, args.get("start_char", 0))
+    if fn == "extract_pdf_figures":
+        return tool_extract_pdf_figures(args["pdf_path"], args.get("out_dir", "figures"))
+    if fn == "write_file":
+        return tool_write_file(args["path"], args["content"])
+    if fn == "run_python":
+        return tool_run_python(args["script_path"])
+    return f"ERROR: unknown tool {fn}"
+
+
+def est_chars(msgs) -> int:
+    return sum(len(json.dumps(m, ensure_ascii=False)) for m in msgs)
+
+
+def _shrink_args(arguments: str, limit: int) -> str:
+    try:
+        obj = json.loads(arguments or "{}")
+    except Exception:
+        return arguments[:limit]
+    for k, v in list(obj.items()):
+        if isinstance(v, str) and len(v) > limit:
+            obj[k] = v[:limit // 2] + "...[compacted]"
+    return json.dumps(obj, ensure_ascii=False)
+
+
+def compact_messages(messages, budget: int = CHAR_BUDGET, keep: int = 4):
+    if est_chars(messages) <= budget:
+        return
+    for limit in (600, 250):
+        for m in messages[1:-keep]:
+            if m.get("role") == "tool" and isinstance(m.get("content"), str) and len(m["content"]) > limit:
+                m["content"] = m["content"][:limit] + "\n...[older tool output compacted; see worklog.md]"
+            elif m.get("role") == "assistant" and m.get("tool_calls"):
+                for tc in m["tool_calls"]:
+                    a = tc["function"].get("arguments")
+                    if isinstance(a, str) and len(a) > limit:
+                        tc["function"]["arguments"] = _shrink_args(a, limit)
+        if est_chars(messages) <= budget:
+            return
+
+
+def _post(payload):
+    req = urllib.request.Request(
+        f"{BASE_URL}/v1/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=600) as resp:
+        return json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]
+
+
+def chat_step(messages):
+    compact_messages(messages)
+    payload = {
+        "messages": messages,
+        "tools": TOOLS,
+        "tool_choice": "auto",
+        "temperature": 0.4,
+        "top_p": 0.95,
+        "repeat_penalty": 1.05,
+        "max_tokens": MAX_REPLY_TOKENS,
+        "cache_prompt": True,
+        "chat_template_kwargs": {"enable_thinking": False},
+    }
+    try:
+        return _post(payload)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")
+        if e.code == 400:
+            print(f"{YELLOW}[400 from server, compacting harder and retrying once]{RESET} {DIM}{body[:300]}{RESET}")
+            compact_messages(messages, budget=CHAR_BUDGET // 2, keep=2)
+            payload["messages"] = messages
+            try:
+                return _post(payload)
+            except urllib.error.HTTPError as e2:
+                body = e2.read().decode("utf-8", errors="replace")
+                raise RuntimeError(f"HTTP {e2.code}: {body}") from e2
+        raise RuntimeError(f"HTTP {e.code}: {body}") from e
+
+
+def main():
+    sys_prompt = (
+        f"You are a local research workspace agent operating strictly inside: {WORKDIR}\n"
+        "Never use /tmp. Save all extracted figures to ./figures/, maintain structured notes in ./worklog.md, "
+        "and build 5-minute presentations (6-8 slides, concise bullets, clear figure placement) either as a "
+        "Python script using python-pptx (executed via run_python) or as Beamer LaTeX (.tex).\n"
+        "CONTEXT RULES (your context window is small): call at most 2 read_doc per turn; read one document "
+        "at a time in chunks (use start_char to page). After each document, immediately append a ~5-line "
+        "summary of key findings to ./worklog.md via write_file (re-write the full file including previous "
+        "notes), then move on. Old tool output is discarded, so anything not in worklog.md is lost."
+    )
+    sys_prompt += (
+        " Never tell the user to run shell commands manually when a tool can do it: "
+        "always use run_python to execute .py scripts and write_file to create or update files, "
+        "and continue calling tools until all requested file/execution steps are finished."
+    )
+    messages = [{"role": "system", "content": sys_prompt}]
+    print(f"{CYAN}Qwen Workspace Agent{RESET} {DIM}| cwd: {WORKDIR} | log: worklog.md | sage: {SAGE_ENV}{RESET}\n")
+
+    while True:
+        try:
+            user_in = input(f"{GREEN}You:{RESET} ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if not user_in:
+            continue
+        if user_in.lower() in ("exit", "quit", "/exit", "/quit"):
+            break
+
+        messages.append({"role": "user", "content": user_in})
+        while True:
+            try:
+                msg = chat_step(messages)
+            except Exception as e:
+                print(f"\n{YELLOW}Server error:{RESET} {e}\n")
+                break
+            messages.append(msg)
+            tool_calls = msg.get("tool_calls") or []
+            if not tool_calls:
+                print(f"\n{CYAN}Qwen:{RESET} {(msg.get('content') or '').strip()}\n")
+                break
+
+            n_run = min(len(tool_calls), MAX_CALLS_PER_TURN)
+            per_call_cap = max(1500, TURN_BUDGET // n_run)
+            for i, tc in enumerate(tool_calls):
+                fn = tc["function"]["name"]
+                if i >= MAX_CALLS_PER_TURN:
+                    print(f"{DIM}[tool] {fn} SKIPPED (max {MAX_CALLS_PER_TURN} calls/turn){RESET}")
+                    messages.append({
+                        "role": "tool", "tool_call_id": tc["id"],
+                        "content": f"SKIPPED: only {MAX_CALLS_PER_TURN} tool calls are allowed per turn "
+                                   f"(context limit). Repeat this call in a later turn.",
+                    })
+                    continue
+                try:
+                    args = json.loads(tc["function"]["arguments"] or "{}")
+                except Exception as e:
+                    args = {}
+                    result = f"ERROR: bad tool arguments JSON: {e}"
+                else:
+                    print(f"{DIM}[tool] {fn}({ {k: (v[:60] + '...' if isinstance(v, str) and len(v) > 60 else v) for k, v in args.items()} }){RESET}")
+                    try:
+                        result = dispatch(fn, args, per_call_cap)
+                    except Exception as e:
+                        result = f"ERROR: {e}"
+                result = str(result)
+                if len(result) > per_call_cap:
+                    result = result[:per_call_cap] + f"\n...[clipped to {per_call_cap} chars by per-turn budget]"
+                messages.append({"role": "tool", "tool_call_id": tc["id"], "content": result})
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,90 @@
+# TeX Live environment for physics / quantum circuits / Beamer / reports.
+# Fedora package names (one per line). Installed with:
+#   sudo dnf install --skip-unavailable -y $(grep -vE '^\s*(#|$)' packages-fedora.txt)
+#
+# NOTE: texlive-collection-* already pull most leaf packages below (they are listed
+# for intent/portability). --skip-unavailable tolerates names that don't exist here.
+
+# --- binaries / tools (standalone RPMs, not texlive-*) ---
+latexmk
+biber
+dvipng
+
+# --- base scheme + collections (the "withPackages" equivalent) ---
+texlive-scheme-small
+texlive-collection-luatex
+texlive-collection-fontsrecommended
+texlive-collection-latexextra
+texlive-collection-bibtexextra
+
+# --- document classes & CV ---
+texlive-revtex4
+texlive-moderncv
+texlive-arydshln
+texlive-lm
+texlive-mathdesign
+texlive-mdframed
+texlive-zref
+texlive-needspace
+texlive-tikzfill
+texlive-pdfcol
+texlive-abstract
+
+# --- fonts & symbols ---
+texlive-libertinus
+texlive-newtx
+texlive-dblfloatfix
+texlive-charter
+texlive-noto
+texlive-fontspec
+texlive-amsmath
+texlive-amsfonts
+texlive-amscls
+texlive-cm-super
+texlive-physics
+texlive-mathtools
+texlive-cancel
+texlive-braket
+texlive-siunitx
+
+# --- graphics & quantum/circuit diagrams ---
+texlive-pgf
+texlive-tikz-cd
+texlive-circuitikz
+texlive-quantikz
+texlive-adjustbox
+texlive-subfig
+
+# --- layout & tables ---
+texlive-booktabs
+texlive-float
+texlive-multirow
+texlive-colortbl
+texlive-geometry
+texlive-microtype
+texlive-parskip
+texlive-setspace
+texlive-ragged2e
+texlive-enumitem
+texlive-etoolbox
+texlive-csquotes
+texlive-titlesec
+texlive-changepage
+texlive-caption
+texlive-xcolor
+texlive-tcolorbox
+
+# --- bibliography & navigation ---
+texlive-hyperref
+texlive-biblatex
+texlive-fancyhdr
+texlive-lastpage
+texlive-orcidlink
+texlive-babel
+texlive-babel-english
+
+# --- beamer & blackboard math ---
+texlive-beamer
+texlive-dingbat
+texlive-bbm
+texlive-bbm-macros

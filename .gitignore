@@ -1,0 +1,97 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Secrets / device-unique / personal
+*.key
+*.pem
+id_*
+*.token
+*.secret
+.env
+.env.*
+!.env.example
+device-info.env
+bt_addr
+*bt_addr*
+*wlan_mac*
+*serial*
+tailscale-auth*
+
+# Proprietary firmware blobs / dumps (DO NOT PUBLISH)
+firmware/blobs/
+firmware/dumps/
+*.mbn
+*.mdt
+*.b00
+*.b01
+*.b02
+*.b03
+*.b04
+*.b05
+*.b06
+*.b07
+*.b08
+*.tlv
+*.bin
+*.img
+*.simg
+*.xz
+*.zst
+*.tar.gz
+*.zip
+raw-partitions/
+extracted-fw/
+fw-bundle/
+
+# Build artifacts
+build/
+out/
+dist/
+*.o
+*.ko
+*.dtb
+*.dtbo
+Image
+.cache/
+
+# Logs with potential personal data
+worklogs/private/
+*.log
+
+# Local AI stack: never commit models or runtime workspace junk
+*.gguf
+ai/workspace/.worktmp/
+ai/workspace/figures/
+__pycache__/
+
+# TeX build outputs
+texlive/examples/.build/
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.nav
+*.snm
+*.vrb
+
+# Miniforge / conda cache
+python/.cache/
+
+# Editor/backup droppings
+*.save
+*.bak
+
+# Large/personal source transcripts (extracted from session exports; local only)
+worklogs/source-exports/

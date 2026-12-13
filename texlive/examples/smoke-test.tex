@@ -1,0 +1,45 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\usepackage{amsmath,mathtools}
+\usepackage{physics}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usepackage{quantikz}
+\usepackage{circuitikz}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{biblatex}
+\addbibresource{smoke-test.bib}
+
+\begin{document}
+\begin{frame}[fragile]{TeX Live smoke test}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \textbf{Quantum circuit (quantikz)}\\[2pt]
+      \begin{quantikz}
+        \lstick{$q_0$} & \gate{H} & \ctrl{1} & \meter{} \\
+        \lstick{$q_1$} & \qw      & \targ{}  & \qw
+      \end{quantikz}
+    \column{0.5\textwidth}
+      \textbf{Circuit (circuitikz)}\\[2pt]
+      \begin{circuitikz}
+        \draw (0,0) to[R=$R$, i=$I$] (2,0);
+      \end{circuitikz}
+  \end{columns}
+
+  \vspace{0.6em}
+  \begin{tcolorbox}[colback=black!4,colframe=black!40,title=Math]
+    $\displaystyle \int_0^\pi x\sin x\,\dd{x} = \pi$ \hfill
+    $E = \qty{3.2}{\electronvolt}$ \hfill
+    $\mathcal{H}\ket{\psi} = \hat{H}\ket{\psi}$\cite{knuth}
+  \end{tcolorbox}
+
+  \vspace{0.4em}
+  \begin{tabular}{lcc}\toprule
+    \multirow{2}{*}{Item} & \multicolumn{2}{c}{Values}\\ \cmidrule(lr){2-3}
+                          & A & B\\ \midrule
+    Field                 & \num{1.0} & \num{2.0}\\ \bottomrule
+  \end{tabular}
+\end{frame}
+\end{document}

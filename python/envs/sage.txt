@@ -1,0 +1,8 @@
+# conda-forge packages for the 'sage' environment (one per line).
+# Sage + ROOT (CERN) for physics/math work, plus the extras the local
+# qwen-agent expects for read_doc / extract_pdf_figures / pptx builds.
+sage
+root
+pymupdf
+python-docx
+python-pptx

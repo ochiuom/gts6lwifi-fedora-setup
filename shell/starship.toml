@@ -1,0 +1,7 @@
+add_newline = false
+command_timeout = 1000
+format = "$directory$git_branch$git_status$nix_shell$python$cmd_duration$line_break$character"
+
+[nix_shell]
+symbol = "❄ "
+format = "via [$symbol$state( \\($name\\))]($style) "

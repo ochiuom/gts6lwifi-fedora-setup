@@ -1,0 +1,31 @@
+# GUI / desktop / productivity (Fedora). One package per line.
+# Removed: zoom, spotify, spotify-client, lpf-spotify-client, ghostty
+#   -> not available / not installable on this Fedora aarch64 device.
+localsend
+pdfsam
+audacity
+
+telegram-desktop
+
+nextcloud-client
+nemo
+ImageMagick
+hunspell
+hunspell-en-US
+zathura
+zathura-pdf-poppler
+evince
+joplin
+audacious
+audacious-plugins
+smplayer
+gimp
+octave
+inkscape
+shotwell
+gvfs
+gvfs-mtp
+gvfs-smb
+udisks2
+tigervnc-server
+qbittorrent
