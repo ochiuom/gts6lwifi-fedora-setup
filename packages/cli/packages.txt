@@ -1,7 +1,7 @@
 # Core CLI / TUI tooling (Fedora). Whitespace-separated; comments/blank ignored.
 wget curl git vim gnupg openssl zip unzip p7zip-plugins tree
 atuin fd-find ripgrep bat eza yazi ncdu btop htop cava mpc aria2 jq
-bottom glances atop nmon
+bottom glances atop nmon fastfetch
 pciutils usbutils lshw nvme-cli smartmontools
 ethtool iperf3 bind-utils bandwhich tor
 ffmpeg ffmpegthumbnailer poppler-utils ghostscript pandoc qpdf gnuplot
