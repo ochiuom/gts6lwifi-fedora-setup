@@ -59,8 +59,8 @@ dist/
 Image
 .cache/
 
-# Logs with potential personal data
-worklogs/private/
+# Session logs kept local only (not published)
+worklogs/
 *.log
 
 # Local AI stack: never commit models or runtime workspace junk
@@ -92,6 +92,3 @@ python/.cache/
 # Editor/backup droppings
 *.save
 *.bak
-
-# Large/personal source transcripts (extracted from session exports; local only)
-worklogs/source-exports/
