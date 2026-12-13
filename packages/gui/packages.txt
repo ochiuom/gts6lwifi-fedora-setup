@@ -21,6 +21,7 @@ audacious-plugins
 smplayer
 gimp
 octave
+octave-optim
 inkscape
 shotwell
 gvfs

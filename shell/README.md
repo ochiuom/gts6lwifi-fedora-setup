@@ -19,8 +19,11 @@ shell/
 
 The layout is **ZDOTDIR-via-`~/.zshenv`**: `~/.zshenv` sets `ZDOTDIR=~/.config/zsh`; zsh reads
 `$ZDOTDIR/.zshrc`. The installer removes stub `~/.zshrc ~/.zprofile ~/.zlogin ~/.zlogout`. It
-does **not** add a mamba hook — add `eval "$(mamba shell hook --shell zsh)"` to the ZDOTDIR
-config if you use conda/mamba (see `docs/14`).
+does **not** add a mamba hook — add to the ZDOTDIR config if you use conda/mamba:
+`export MAMBA_EXE="$HOME/miniforge3/bin/mamba"`,
+`export MAMBA_ROOT_PREFIX="$HOME/miniforge3"`, then
+`eval "$("$MAMBA_EXE" shell hook --shell zsh --root-prefix "$MAMBA_ROOT_PREFIX")"`.
+See `docs/16`.
 
 ## Apply
 ```bash

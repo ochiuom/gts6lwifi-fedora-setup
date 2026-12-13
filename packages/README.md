@@ -15,14 +15,14 @@ packages/
 ## Install
 ```bash
 ./packages/cli/install.sh     # curl/git/ripgrep/bat/eza/yazi/ffmpeg/pandoc/...
-./packages/gui/install.sh     # gimp/inkscape/octave/zathura/qbittorrent/telegram/...
+./packages/gui/install.sh     # gimp/inkscape/octave/octave-optim/zathura/qbittorrent/telegram/...
 ```
 
 ## What's included (highlights)
 - **CLI:** core utils, modern TUI (`btop`, `glances`, `yazi`, `eza`, `bat`, `fd-find`, `ripgrep`),
   sysinfo (`lshw`, `nvme-cli`, `smartmontools`), net (`ethtool`, `iperf3`, `bandwhich`),
   media/doc (`ffmpeg`, `poppler-utils`, `pandoc`, `qpdf`, `gnuplot`), Android (`android-tools`, `scrcpy`).
-- **GUI:** browsers/chat (`telegram-desktop`), editors (`gimp`, `inkscape`), science (`octave`),
+- **GUI:** browsers/chat (`telegram-desktop`), editors (`gimp`, `inkscape`), science (`octave`, `octave-optim`),
   docs (`zathura`, `evince`, `pdfsam`), media (`audacious`, `smplayer`, `audacity`), files
   (`nemo`, `gvfs*`), torrents (`qbittorrent`), `tigervnc-server`.
 

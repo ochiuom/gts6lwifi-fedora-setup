@@ -77,6 +77,19 @@ I wrote this repo after actually troubleshooting the device when upstream steps 
 
 Personal identifiers, MACs, serials, tokens, and firmware blobs are intentionally excluded.
 
+## Screenshots
+
+| KDE Desktop Overview | System & Hardware Info (`fastfetch`) |
+| :---: | :---: |
+| ![KDE Desktop Overview](Screenshots/kde-desktop-overview.jpg) | ![Fastfetch](Screenshots/fastfetch.png) |
+
+| Local AI (`llama.cpp`) | Scientific Computing (Octave & ROOT) |
+| :---: | :---: |
+| ![Local AI Llama](Screenshots/local-AI_llama.png) | ![Octave and ROOT Fitting](Screenshots/octave-root-fitting.png) |
+
+> Additional screenshots and hardware photos are available in the [`Screenshots/`](Screenshots/) directory.
+
+
 ## License
 - Scripts, configs, and tooling (`scripts/`, `packages/`, `shell/`, `python/`, `texlive/`, `ai/`, `dictionary/`, `spen/`): **MIT** — see `LICENSE-scripts-MIT.txt`.
 - Documentation (`docs/`, `README.md`, `CHRONOLOGY.md`): **CC BY-SA 4.0** — https://creativecommons.org/licenses/by-sa/4.0/

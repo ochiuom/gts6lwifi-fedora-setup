@@ -14,8 +14,16 @@ during bring-up. The single source of truth is the consolidated, idempotent inst
 The installer deletes stub `~/.zshrc ~/.zprofile ~/.zlogin ~/.zlogout`, writes `~/.zshenv`, and
 lets zsh read everything from `$ZDOTDIR`. An earlier interim variant used a `~/.zshrc` bootstrap
 with a `mamba` block; it is kept for reference at `shell/reference/zshrc-mamba-interim`. This
-installer does **not** add the mamba hook — if you need conda/mamba in zsh, add
-`eval "$(mamba shell hook --shell zsh)"` to the ZDOTDIR config (see `docs/14`).
+installer does **not** add the mamba hook — if you need conda/mamba in zsh, add this to the
+ZDOTDIR config:
+```zsh
+export MAMBA_EXE="$HOME/miniforge3/bin/mamba"
+export MAMBA_ROOT_PREFIX="$HOME/miniforge3"
+eval "$("$MAMBA_EXE" shell hook --shell zsh --root-prefix "$MAMBA_ROOT_PREFIX")"
+```
+Do **not** source `etc/profile.d/mamba.sh` bare — it errors with `unknown MAMBA_EXE` because
+`MAMBA_EXE`/`MAMBA_ROOT_PREFIX` are unset. Setting the root prefix also fixes
+`mamba activate <env>` not finding environments under `~/miniforge3/envs`.
 
 ## 16.2 Apply (one command)
 ```bash
@@ -60,7 +68,7 @@ downloader in this script — see `docs/17-local-bin-tools.md`.
 | 2 | `zsh: no matches found: /dev/tty.usbmodem*` | non-matching unquoted glob aborts | `setopt nonomatch`, quote, or bash |
 | 3 | `zsh: no such file or directory: vm-ip-or-host` | pasted `<placeholder>`/prompt | substitute values |
 | 4 | `grep -E` misbehaves / rg alias conflict | `grep` aliased to `rg` (`-e`≠`-E`) | don't alias; use `command grep` |
-| 5 | `mamba activate: command not found` | shell hook not evaluated | `eval "$(mamba shell hook --shell zsh)"` |
+| 5 | `mamba activate: command not found` / env not found | hook not evaluated, or `MAMBA_ROOT_PREFIX` wrong | set `MAMBA_EXE` + `MAMBA_ROOT_PREFIX`, then eval hook (see 16.1) |
 
 ## 16.5 Honest state of the captured config
 The shipped config **keeps** `grep=rg`, `find=fd`, `du=dust`, `df=duf`, and does **not** set
