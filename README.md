@@ -51,6 +51,9 @@ packages/             CLI + GUI dnf package lists and installers (+ local-bin to
 dictionary/           offline dictd + WordNet 3.0 dictionary (+ hunspell/aspell helpers)
 spen/                 Wacom W9021 S Pen: driver build + working DTS overlay + deploy/gotchas
 shell/                consolidated zsh+CLI installer (setup-zsh-cli.sh) + real config + traps
+octave/               Flatpak Octave + Forge package install (signal/optim/...)
+nvim/                 Neovim + NvChad starter installer (Mason/Tree-sitter)
+Screenshots/          reviewed device/desktop captures (see Screenshots/README.md)
 ```
 
 ## Quick start (on the tablet, after Fedora boots)
@@ -82,6 +85,8 @@ sudo ./scripts/apply-dnf-excludes.sh
 18. [`docs/17-local-bin-tools.md`](docs/17-local-bin-tools.md)
 19. [`docs/18-dictionary-wordnet.md`](docs/18-dictionary-wordnet.md)
 20. [`docs/19-s-pen-wacom-w9021.md`](docs/19-s-pen-wacom-w9021.md)
+21. [`docs/20-octave-flatpak-forge.md`](docs/20-octave-flatpak-forge.md)
+22. [`docs/21-nvim-nvchad.md`](docs/21-nvim-nvchad.md)
 
 ## Provenance / honesty
 This is based on the upstream **Bentlybro/gts6l-mainline-linux** port (and Project Aloha). I did **not** author the original port.
@@ -93,6 +98,6 @@ Personal identifiers, MACs, serials, tokens, and firmware blobs are intentionall
 
 
 ## License
-- Scripts, configs, and tooling (`scripts/`, `packages/`, `shell/`, `python/`, `texlive/`, `ai/`, `dictionary/`, `spen/`): **MIT** — see `LICENSE-scripts-MIT.txt`.
+- Scripts, configs, and tooling (`scripts/`, `packages/`, `shell/`, `python/`, `texlive/`, `ai/`, `dictionary/`, `spen/`, `octave/`, `nvim/`): **MIT** — see `LICENSE-scripts-MIT.txt`.
 - Documentation (`docs/`, `README.md`, `CHRONOLOGY.md`): **CC BY-SA 4.0** — https://creativecommons.org/licenses/by-sa/4.0/
 - No license is granted for proprietary firmware or vendor blobs.
